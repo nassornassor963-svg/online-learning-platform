@@ -66,17 +66,20 @@
     en: {
       home: "Home", courses: "Courses", about: "About", contact: "Contact",
       startLearning: "Start learning", downloadApp: "Download or install Smart Learn app",
-      darkMode: "Switch to dark mode", lightMode: "Switch to light mode"
+      darkMode: "Switch to dark mode", lightMode: "Switch to light mode",
+      changeLanguage: "Change language", languageNames: { en: "English", sw: "Kiswahili", fr: "French" }
     },
     sw: {
       home: "Nyumbani", courses: "Kozi", about: "Kutuhusu", contact: "Wasiliana",
       startLearning: "Anza kujifunza", downloadApp: "Pakua au sakinisha Smart Learn",
-      darkMode: "Badilisha hadi hali ya giza", lightMode: "Badilisha hadi hali ya nuru"
+      darkMode: "Badilisha hadi hali ya giza", lightMode: "Badilisha hadi hali ya nuru",
+      changeLanguage: "Badilisha lugha", languageNames: { en: "English", sw: "Kiswahili", fr: "Kifaransa" }
     },
     fr: {
       home: "Accueil", courses: "Cours", about: "À propos", contact: "Contact",
       startLearning: "Commencer à apprendre", downloadApp: "Télécharger ou installer Smart Learn",
-      darkMode: "Passer en mode sombre", lightMode: "Passer en mode clair"
+      darkMode: "Passer en mode sombre", lightMode: "Passer en mode clair",
+      changeLanguage: "Changer de langue", languageNames: { en: "anglais", sw: "swahili", fr: "français" }
     }
   };
 
@@ -160,12 +163,14 @@
   function header() {
     const active = location.pathname.split("/").pop() || "index.html";
     const labels = translations[selectedLanguage];
+    const languageOrder = ["en", "sw", "fr"];
+    const nextLanguage = languageOrder[(languageOrder.indexOf(selectedLanguage) + 1) % languageOrder.length];
     const links = [["index.html", labels.home], ["courses.html", labels.courses], ["about.html", labels.about], ["contact.html", labels.contact]];
     return `<header class="site-header"><div class="container nav-wrap">
       <a class="brand" href="${pagePrefix}index.html" aria-label="Smart Learn home"><span class="brand-mark">S<span>.</span></span><span class="brand-name">smart<span>learn</span><small>ONLINE LEARNING</small></span></a>
       <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span></button>
       <nav class="main-nav" id="main-nav" aria-label="Main navigation">${links.map(([href, label]) => `<a href="${pagePrefix}${href}"${active === href ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
-      <div class="nav-actions"><label class="language-picker"><span class="language-globe" aria-hidden="true">◎</span><span class="sr-only">Language</span><select id="language-select" aria-label="Change language"><option value="en"${selectedLanguage === "en" ? " selected" : ""}>EN</option><option value="sw"${selectedLanguage === "sw" ? " selected" : ""}>SW</option><option value="fr"${selectedLanguage === "fr" ? " selected" : ""}>FR</option></select></label><button class="nav-install-app" id="nav-install-app" type="button" aria-label="${labels.downloadApp}" title="Download app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg></button><button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Toggle color theme"><span class="theme-glyph">◐</span></button><a class="button button-small button-primary nav-cta" href="${pagePrefix}courses.html">${labels.startLearning} <span>→</span></a></div>
+      <div class="nav-actions"><div class="language-picker"><span class="language-globe" aria-hidden="true">◎</span><button class="language-switch" id="language-switch" type="button" aria-label="${labels.changeLanguage}: ${labels.languageNames[nextLanguage]}" title="${labels.changeLanguage}: ${labels.languageNames[nextLanguage]}">${selectedLanguage.toUpperCase()}</button></div><button class="nav-install-app" id="nav-install-app" type="button" aria-label="${labels.downloadApp}" title="Download app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg></button><button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Toggle color theme"><span class="theme-glyph">◐</span></button><a class="button button-small button-primary nav-cta" href="${pagePrefix}courses.html">${labels.startLearning} <span>→</span></a></div>
     </div></header>`;
   }
   function footer() {
@@ -175,9 +180,10 @@
   document.getElementById("site-footer")?.insertAdjacentHTML("afterbegin", footer());
   createHeaderInstallButton();
 
-  const languageSelect = document.getElementById("language-select");
-  languageSelect?.addEventListener("change", event => {
-    selectedLanguage = event.target.value;
+  const languageSwitch = document.getElementById("language-switch");
+  languageSwitch?.addEventListener("click", () => {
+    const languageOrder = ["en", "sw", "fr"];
+    selectedLanguage = languageOrder[(languageOrder.indexOf(selectedLanguage) + 1) % languageOrder.length];
     try { localStorage.setItem("smart-learn-language", selectedLanguage); } catch (error) {}
     location.reload();
   });
