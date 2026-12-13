@@ -189,13 +189,31 @@
       const topicId = `${course.id}:${current}`;
       const completed = progress.isCompleted(topicId);
       const bookmarked = progress.isBookmarked(topicId);
-      const exampleText = topic.example || `Think of ${topic.title.toLowerCase()} like this:\n${topic.summary}\n\nNow explain how this idea could be used in one real situation.`;
+      const realLifeScenarios = {
+        java: "unapotengeneza programu ya kukokotoa alama za wanafunzi",
+        "web-development": "unapotengeneza tovuti rahisi ya shule au biashara",
+        "professional-ethics": "unapoamua namna ya kutunza taarifa za watumiaji",
+        virtualization: "unapotumia kompyuta moja kutengeneza mazingira kadhaa tofauti",
+        "financial-management": "unapoanza mradi mdogo na kupangilia matumizi na mapato"
+      };
+      const scenario = realLifeScenarios[course.id];
+      const exampleText = topic.example || [
+        `Mfano rahisi: ${topic.title}`,
+        `${topic.summary.replace(/\.$/, "")} — fikiri ukiwa ${scenario}.`,
+        "",
+        "Hatua za kuelewa:",
+        `1. Tambua tatizo: ${topic.summary}`,
+        `2. Tumia dhana ya "${topic.title}" katika hali hiyo.`,
+        "3. Chunguza matokeo na uulize: je, suluhisho hili linasaidia?"
+      ].join("\n");
       const canPreview = course.id === "web-development" && Boolean(topic.example);
-      const examples = `<section class="example-block ${topic.example ? "" : "text-example"}"><div class="example-heading"><span>EXAMPLE</span><span>${topic.example ? '<button type="button" class="copy-code" id="copy-code">Copy code</button>' : 'Real-life example'}</span></div><pre><code>${escapeHtml(exampleText)}</code></pre>${canPreview ? '<div class="example-preview"><iframe id="example-preview" title="Live example preview" sandbox="allow-scripts"></iframe></div>' : ""}</section>`;
+      const displayExample = exampleText.replace(/\\n/g, "\n");
+      const examples = `<section class="example-block ${topic.example ? "" : "text-example"}"><div class="example-heading"><span>EXAMPLE</span><span>${topic.example ? '<button type="button" class="copy-code" id="copy-code">Copy code</button>' : 'Real-life example'}</span></div><pre><code>${escapeHtml(displayExample)}</code></pre>${canPreview ? '<div class="example-preview"><iframe id="example-preview" title="Live example preview" sandbox="allow-scripts"></iframe></div>' : ""}</section>`;
       const exerciseItems = topic.exercises || [
-        `Give one real-life example of ${topic.title}.`,
-        `Write two short sentences explaining why it is useful.`,
-        `Check your answer using the key takeaways below.`
+        `Andika mfano mmoja wa "${topic.title}" ukiwa ${scenario}.`,
+        `Eleza kwa sentensi 2-3 kwa nini dhana hii ni muhimu.`,
+        `Orodhesha hatua tatu unazofuata, kisha ulinganishe na maelezo ya somo hili.`,
+        `Jaribu kuifafanua kwa mtu asiyeijua dhana hii tayari.`
       ];
       const exercises = `<section class="takeaways practice-block"><h3>Try it yourself</h3><ol>${exerciseItems.map(exercise => `<li>${exercise}</li>`).join("")}</ol></section>`;
       document.getElementById("lesson-content").innerHTML = `<div class="lesson-topline"><span>LESSON ${String(current + 1).padStart(2, "0")} <i> / </i> ${String(course.topics.length).padStart(2, "0")}</span><div class="lesson-actions"><button class="icon-action${bookmarked ? " is-saved" : ""}" id="bookmark-topic" type="button" aria-pressed="${bookmarked}"><span aria-hidden="true">${bookmarked ? "★" : "☆"}</span> ${bookmarked ? "Saved" : "Bookmark"}</button></div></div>
@@ -205,7 +223,7 @@
         <div class="lesson-pagination"><button id="previous-topic" class="button button-secondary" type="button" ${current === 0 ? "disabled" : ""}><span>←</span> Previous topic</button><a class="quiz-link" href="${prefix}quiz.html?course=${course.id}">Test your knowledge <span>↗</span></a><button id="next-topic" class="button button-primary" type="button" ${current === course.topics.length - 1 ? "disabled" : ""}>Next topic <span>→</span></button></div>`;
       const preview = document.getElementById("example-preview");
       if (preview) {
-        let previewDocument = topic.example;
+        let previewDocument = topic.example.replace(/\\n/g, "\n");
         if (topic.title === "CSS") {
           previewDocument = `<style>${topic.example}</style><article class="card"><h2>Example card</h2><p>This content is styled with the CSS above.</p></article>`;
         } else if (topic.title === "JavaScript") {
@@ -226,7 +244,7 @@
       document.getElementById("next-topic").addEventListener("click", () => changeTopic(current + 1));
       document.getElementById("copy-code")?.addEventListener("click", async event => {
         try {
-          await navigator.clipboard.writeText(topic.example);
+          await navigator.clipboard.writeText(topic.example.replace(/\\n/g, "\n"));
           event.currentTarget.textContent = "Copied!";
         } catch (error) {
           event.currentTarget.textContent = "Select code to copy";
