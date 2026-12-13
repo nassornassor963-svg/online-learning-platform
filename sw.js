@@ -1,4 +1,4 @@
-const CACHE_NAME = "smart-learn-v1";
+const CACHE_NAME = "smart-learn-v2";
 const APP_SHELL = [
   "/online-learning-platform/",
   "/online-learning-platform/index.html",
@@ -12,7 +12,9 @@ const APP_SHELL = [
   "/online-learning-platform/js/main.js",
   "/online-learning-platform/manifest.webmanifest",
   "/online-learning-platform/assets/icon-192.png",
-  "/online-learning-platform/assets/icon-512.png"
+  "/online-learning-platform/assets/icon-512.png",
+  "/online-learning-platform/assets/learning-hero.svg",
+  "/online-learning-platform/assets/learning-community.svg"
 ];
 
 self.addEventListener("install", event => {
