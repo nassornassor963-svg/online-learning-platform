@@ -208,7 +208,8 @@
       ].join("\n");
       const canPreview = course.id === "web-development" && Boolean(topic.example);
       const displayExample = exampleText.replace(/\\n/g, "\n");
-      const examples = `<section class="example-block ${topic.example ? "" : "text-example"}"><div class="example-heading"><span>EXAMPLE</span><span>${topic.example ? '<button type="button" class="copy-code" id="copy-code">Copy code</button>' : 'Real-life example'}</span></div><pre><code>${escapeHtml(displayExample)}</code></pre>${canPreview ? '<div class="example-preview"><iframe id="example-preview" title="Live example preview" sandbox="allow-scripts"></iframe></div>' : ""}</section>`;
+      const exampleLines = displayExample.split("\n").map(line => `<span class="example-line">${escapeHtml(line || " ")}</span>`).join("");
+      const examples = `<section class="example-block ${topic.example ? "" : "text-example"}"><div class="example-heading"><span>EXAMPLE</span><span>${topic.example ? '<button type="button" class="copy-code" id="copy-code">Copy code</button>' : 'Real-life example'}</span></div><pre><code>${exampleLines}</code></pre>${canPreview ? '<div class="example-preview"><iframe id="example-preview" title="Live example preview" sandbox="allow-scripts"></iframe></div>' : ""}</section>`;
       const exerciseItems = topic.exercises || [
         `Andika mfano mmoja wa "${topic.title}" ukiwa ${scenario}.`,
         `Eleza kwa sentensi 2-3 kwa nini dhana hii ni muhimu.`,
