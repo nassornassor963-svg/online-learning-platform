@@ -1,4 +1,4 @@
-const CACHE_NAME = "smart-learn-v7";
+const CACHE_NAME = "smart-learn-v8";
 const APP_SHELL = [
   "/online-learning-platform/",
   "/online-learning-platform/index.html",
