@@ -21,10 +21,25 @@
   function createHeaderInstallButton() {
     installButton = document.getElementById("nav-install-app");
     if (!installButton) return;
+
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches
+      || window.matchMedia("(display-mode: minimal-ui)").matches
+      || window.navigator.standalone === true
+      || localStorage.getItem("smart-learn-installed") === "true";
+
+    if (isStandalone) {
+      installButton.remove();
+      return;
+    }
+
     installButton.addEventListener("click", async () => {
       if (installPrompt) {
         installPrompt.prompt();
-        await installPrompt.userChoice;
+        const choice = await installPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          localStorage.setItem("smart-learn-installed", "true");
+          installButton.remove();
+        }
         installPrompt = null;
         return;
       }
@@ -38,6 +53,8 @@
   });
   window.addEventListener("appinstalled", () => {
     installPrompt = null;
+    localStorage.setItem("smart-learn-installed", "true");
+    installButton?.remove();
   });
 
   const root = document.body;
