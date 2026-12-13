@@ -62,14 +62,110 @@
   const pagePrefix = isCoursePage ? "../" : "";
   const courses = window.SMART_LEARN_COURSES || [];
 
+  const translations = {
+    en: {
+      home: "Home", courses: "Courses", about: "About", contact: "Contact",
+      startLearning: "Start learning", downloadApp: "Download or install Smart Learn app",
+      darkMode: "Switch to dark mode", lightMode: "Switch to light mode"
+    },
+    sw: {
+      home: "Nyumbani", courses: "Kozi", about: "Kutuhusu", contact: "Wasiliana",
+      startLearning: "Anza kujifunza", downloadApp: "Pakua au sakinisha Smart Learn",
+      darkMode: "Badilisha hadi hali ya giza", lightMode: "Badilisha hadi hali ya nuru"
+    },
+    fr: {
+      home: "Accueil", courses: "Cours", about: "À propos", contact: "Contact",
+      startLearning: "Commencer à apprendre", downloadApp: "Télécharger ou installer Smart Learn",
+      darkMode: "Passer en mode sombre", lightMode: "Passer en mode clair"
+    }
+  };
+
+  const pageTranslations = {
+    sw: {
+      "A better way to learn": "Njia bora ya kujifunza",
+      "Small steps.": "Hatua ndogo.",
+      "Big possibilities.": "Uwezekano mkubwa.",
+      "Build skills for what comes next. Explore practical lessons, clear notes, and exercises made to help you learn with confidence.": "Jenga ujuzi wa kile kinachokuja baadaye. Gundua masomo ya vitendo, maelezo mafupi, na mazoezi yaliyoundwa kukusaidia kujifunza kwa ujasiri.",
+      "Explore courses": "Gundua kozi",
+      "How it works": "Jinsi inavyofanya kazi",
+      "Find your starting point": "Pata sehemu yako ya kuanzia",
+      "What would you like to learn?": "Ungependa kujifunza nini?",
+      "Search": "Tafuta",
+      "Your learning library": "Maktaba yako ya kujifunza",
+      "Explore a new direction": "Gundua mwelekeo mpya",
+      "All courses": "Kozi zote",
+      "Built around you": "Imeundwa kukuzingatia",
+      "Make learning part of your everyday.": "Fanya kujifunza kuwa sehemu ya maisha yako.",
+      "Start learning": "Anza kujifunza",
+      "Choose a course": "Chagua kozi",
+      "Learn one topic at a time": "Jifunze somo moja kwa wakati",
+      "Put it into practice": "Iweke katika vitendo",
+      "Explore": "Gundua",
+      "About us": "Kutuhusu",
+      "Popular subjects": "Masomo maarufu",
+      "Ready to learn something new?": "Uko tayari kujifunza jambo jipya?",
+      "Find your course": "Tafuta kozi yako",
+      "Made for learners, wherever you are.": "Imetengenezwa kwa wanaojifunza, popote ulipo.",
+      "Try “Java”, “HTML” or “budgeting”": "Jaribu “Java”, “HTML” au “utawala wa bajeti”"
+    },
+    fr: {
+      "A better way to learn": "Une meilleure façon d'apprendre",
+      "Small steps.": "Petits pas.",
+      "Big possibilities.": "De grandes possibilités.",
+      "Build skills for what comes next. Explore practical lessons, clear notes, and exercises made to help you learn with confidence.": "Développez les compétences nécessaires pour la suite. Explorez des leçons pratiques, des notes claires et des exercices conçus pour apprendre avec confiance.",
+      "Explore courses": "Découvrir les cours",
+      "How it works": "Comment ça marche",
+      "Find your starting point": "Trouvez votre point de départ",
+      "What would you like to learn?": "Que souhaitez-vous apprendre ?",
+      "Search": "Rechercher",
+      "Your learning library": "Votre bibliothèque d'apprentissage",
+      "Explore a new direction": "Explorez une nouvelle voie",
+      "All courses": "Tous les cours",
+      "Built around you": "Pensé pour vous",
+      "Make learning part of your everyday.": "Intégrez l'apprentissage à votre quotidien.",
+      "Start learning": "Commencer à apprendre",
+      "Choose a course": "Choisissez un cours",
+      "Learn one topic at a time": "Apprendre un sujet à la fois",
+      "Put it into practice": "Passez à la pratique",
+      "Explore": "Explorer",
+      "About us": "À propos",
+      "Popular subjects": "Sujets populaires",
+      "Ready to learn something new?": "Prêt à apprendre quelque chose de nouveau ?",
+      "Find your course": "Trouver votre cours",
+      "Made for learners, wherever you are.": "Pour les apprenants, où qu'ils soient.",
+      "Try “Java”, “HTML” or “budgeting”": "Essayez « Java », « HTML » ou « gestion budgétaire »"
+    }
+  };
+
+  let selectedLanguage = "en";
+  try { selectedLanguage = localStorage.getItem("smart-learn-language") || "en"; } catch (error) {}
+  if (!translations[selectedLanguage]) selectedLanguage = "en";
+
+  function applyPageTranslations() {
+    const langMap = pageTranslations[selectedLanguage] || {};
+    document.documentElement.lang = selectedLanguage === "sw" ? "sw" : selectedLanguage;
+    const textWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let textNode = textWalker.nextNode();
+    while (textNode) {
+      const source = textNode.textContent.trim();
+      if (langMap[source]) textNode.textContent = textNode.textContent.replace(source, langMap[source]);
+      textNode = textWalker.nextNode();
+    }
+    document.querySelectorAll("[placeholder]").forEach(element => {
+      const placeholder = element.getAttribute("placeholder");
+      if (placeholder && langMap[placeholder]) element.setAttribute("placeholder", langMap[placeholder]);
+    });
+  }
+
   function header() {
     const active = location.pathname.split("/").pop() || "index.html";
-    const links = [["index.html", "Home"], ["courses.html", "Courses"], ["about.html", "About"], ["contact.html", "Contact"]];
+    const labels = translations[selectedLanguage];
+    const links = [["index.html", labels.home], ["courses.html", labels.courses], ["about.html", labels.about], ["contact.html", labels.contact]];
     return `<header class="site-header"><div class="container nav-wrap">
       <a class="brand" href="${pagePrefix}index.html" aria-label="Smart Learn home"><span class="brand-mark">S<span>.</span></span><span class="brand-name">smart<span>learn</span><small>ONLINE LEARNING</small></span></a>
       <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span></button>
       <nav class="main-nav" id="main-nav" aria-label="Main navigation">${links.map(([href, label]) => `<a href="${pagePrefix}${href}"${active === href ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
-      <div class="nav-actions"><button class="nav-install-app" id="nav-install-app" type="button" aria-label="Download or install Smart Learn app" title="Download app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg></button><button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Toggle color theme"><span class="theme-glyph">◐</span></button><a class="button button-small button-primary nav-cta" href="${pagePrefix}courses.html">Start learning <span>→</span></a></div>
+      <div class="nav-actions"><label class="language-picker"><span class="sr-only">Language</span><select id="language-select" aria-label="Language"><option value="en"${selectedLanguage === "en" ? " selected" : ""}>EN</option><option value="sw"${selectedLanguage === "sw" ? " selected" : ""}>SW</option><option value="fr"${selectedLanguage === "fr" ? " selected" : ""}>FR</option></select></label><button class="nav-install-app" id="nav-install-app" type="button" aria-label="${labels.downloadApp}" title="Download app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg></button><button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Toggle color theme"><span class="theme-glyph">◐</span></button><a class="button button-small button-primary nav-cta" href="${pagePrefix}courses.html">${labels.startLearning} <span>→</span></a></div>
     </div></header>`;
   }
   function footer() {
@@ -78,6 +174,14 @@
   document.getElementById("site-header")?.insertAdjacentHTML("afterbegin", header());
   document.getElementById("site-footer")?.insertAdjacentHTML("afterbegin", footer());
   createHeaderInstallButton();
+
+  const languageSelect = document.getElementById("language-select");
+  languageSelect?.addEventListener("change", event => {
+    selectedLanguage = event.target.value;
+    try { localStorage.setItem("smart-learn-language", selectedLanguage); } catch (error) {}
+    location.reload();
+  });
+  applyPageTranslations();
 
   const themeToggle = document.getElementById("theme-toggle");
   let savedTheme = "light";
