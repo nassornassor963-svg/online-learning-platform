@@ -66,17 +66,20 @@
     en: {
       home: "Home", courses: "Courses", about: "About", contact: "Contact",
       startLearning: "Start learning", downloadApp: "Download or install Smart Learn app",
-      darkMode: "Switch to dark mode", lightMode: "Switch to light mode"
+      darkMode: "Switch to dark mode", lightMode: "Switch to light mode",
+      languageLabel: "Language"
     },
     sw: {
       home: "Nyumbani", courses: "Kozi", about: "Kutuhusu", contact: "Wasiliana",
       startLearning: "Anza kujifunza", downloadApp: "Pakua au sakinisha Smart Learn",
-      darkMode: "Badilisha hadi hali ya giza", lightMode: "Badilisha hadi hali ya nuru"
+      darkMode: "Badilisha hadi hali ya giza", lightMode: "Badilisha hadi hali ya nuru",
+      languageLabel: "Lugha"
     },
     fr: {
       home: "Accueil", courses: "Cours", about: "À propos", contact: "Contact",
       startLearning: "Commencer à apprendre", downloadApp: "Télécharger ou installer Smart Learn",
-      darkMode: "Passer en mode sombre", lightMode: "Passer en mode clair"
+      darkMode: "Passer en mode sombre", lightMode: "Passer en mode clair",
+      languageLabel: "Langue"
     }
   };
 
@@ -165,7 +168,7 @@
       <a class="brand" href="${pagePrefix}index.html" aria-label="Smart Learn home"><span class="brand-mark">S<span>.</span></span><span class="brand-name">smart<span>learn</span><small>ONLINE LEARNING</small></span></a>
       <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span></button>
       <nav class="main-nav" id="main-nav" aria-label="Main navigation">${links.map(([href, label]) => `<a href="${pagePrefix}${href}"${active === href ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
-      <div class="nav-actions"><label class="language-picker"><span class="language-globe" aria-hidden="true">◎</span><span class="sr-only">Language</span><select id="language-select" aria-label="Change language"><option value="en"${selectedLanguage === "en" ? " selected" : ""}>EN</option><option value="sw"${selectedLanguage === "sw" ? " selected" : ""}>SW</option><option value="fr"${selectedLanguage === "fr" ? " selected" : ""}>FR</option></select></label><button class="nav-install-app" id="nav-install-app" type="button" aria-label="${labels.downloadApp}" title="Download app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg></button><button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Toggle color theme"><span class="theme-glyph">◐</span></button><a class="button button-small button-primary nav-cta" href="${pagePrefix}courses.html">${labels.startLearning} <span>→</span></a></div>
+      <div class="nav-actions"><label class="language-picker"><span class="language-globe" aria-hidden="true">◎</span><span class="sr-only">${labels.languageLabel}</span><select id="language-select" aria-label="${labels.languageLabel}"><option value="en"${selectedLanguage === "en" ? " selected" : ""}>English</option><option value="sw"${selectedLanguage === "sw" ? " selected" : ""}>Kiswahili</option><option value="fr"${selectedLanguage === "fr" ? " selected" : ""}>Français</option></select></label><button class="nav-install-app" id="nav-install-app" type="button" aria-label="${labels.downloadApp}" title="Download app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg></button><button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Toggle color theme"><span class="theme-glyph">◐</span></button><a class="button button-small button-primary nav-cta" href="${pagePrefix}courses.html">${labels.startLearning} <span>→</span></a></div>
     </div></header>`;
   }
   function footer() {
