@@ -208,3 +208,19 @@ body[data-theme="dark"] .hero { background: linear-gradient(115deg,var(--page) 5
   .quiz-main { padding-top: 25px; }.quiz-question { padding: 17px; }.answer-options { grid-template-columns: 1fr; }.quiz-question legend strong { font-size: .93rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+/* PWA install prompt */
+.pwa-install-button {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: #1f5c47;
+  color: #fff;
+  font: 700 0.95rem/1.2 Inter, system-ui, sans-serif;
+  box-shadow: 0 8px 24px rgba(18, 55, 43, 0.25);
+  cursor: pointer;
+}
+

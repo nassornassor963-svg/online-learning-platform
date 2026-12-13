@@ -1,0 +1,31 @@
+{
+  "name": "Smart Learn",
+  "short_name": "Smart Learn",
+  "description": "Free practical courses for technology and business.",
+  "id": "/online-learning-platform/",
+  "start_url": "/online-learning-platform/",
+  "scope": "/online-learning-platform/",
+  "display": "standalone",
+  "background_color": "#f7f8f4",
+  "theme_color": "#1f5c47",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

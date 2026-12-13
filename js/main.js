@@ -1,4 +1,31 @@
 (function () {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/online-learning-platform/sw.js").catch(error => {
+        console.warn("Smart Learn could not enable offline access.", error);
+      });
+    });
+  }
+
+  let installPrompt = null;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "pwa-install-button";
+    button.textContent = "Install app";
+    button.setAttribute("aria-label", "Install Smart Learn on this device");
+    button.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      button.remove();
+    });
+    document.body.appendChild(button);
+  });
+
   const root = document.body;
   const isCoursePage = root.dataset.coursePage;
   const pagePrefix = isCoursePage ? "../" : "";
