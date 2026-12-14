@@ -24,34 +24,42 @@
 
   function createHeaderInstallButton() {
     installButton = document.getElementById("nav-install-app");
-    if (!installButton) return;
     const labels = translations[selectedLanguage];
-    installButton.setAttribute("title", labels.downloadApp);
-    installButton.setAttribute("aria-label", labels.downloadApp);
+    installButton?.setAttribute("title", labels.downloadApp);
+    installButton?.setAttribute("aria-label", labels.downloadApp);
+
+    const heroInstallButton = document.getElementById("hero-download-app");
+    heroInstallButton?.setAttribute("aria-label", labels.downloadApp);
+    heroInstallButton?.setAttribute("title", labels.downloadApp);
 
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches
       || window.matchMedia("(display-mode: minimal-ui)").matches
       || window.navigator.standalone === true;
 
     if (isStandalone) {
-      installButton.remove();
+      installButton?.remove();
+      heroInstallButton?.remove();
       return;
     }
 
-    installButton.addEventListener("click", async () => {
+    async function triggerInstall() {
       if (installPrompt) {
         installPrompt.prompt();
         const choice = await installPrompt.userChoice;
         if (choice.outcome === "accepted") {
           localStorage.setItem("smart-learn-installed", "true");
-          installButton.remove();
+          installButton?.remove();
+          heroInstallButton?.remove();
           floatingInstallButton?.remove();
         }
         installPrompt = null;
         return;
       }
       showInstallInstructions();
-    });
+    }
+
+    installButton?.addEventListener("click", triggerInstall);
+    heroInstallButton?.addEventListener("click", triggerInstall);
 
     floatingInstallButton = document.querySelector(".pwa-install-button");
     if (!floatingInstallButton) {

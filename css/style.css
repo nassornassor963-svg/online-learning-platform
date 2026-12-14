@@ -265,6 +265,17 @@ body[data-theme="dark"] .page-hero { background: linear-gradient(90deg,rgba(21,2
   cursor: pointer;
 }
 
+.hero-download-app {
+  border: 1px solid var(--blue);
+  background: var(--surface);
+  color: var(--blue);
+}
+
+.hero-download-app:hover {
+  background: var(--blue);
+  color: #fff;
+}
+
 @media (max-width: 640px) {
   .pwa-install-button {
     right: 12px;
