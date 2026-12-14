@@ -1,4 +1,4 @@
-const CACHE_NAME = "smart-learn-v10";
+const CACHE_NAME = "smart-learn-v11";
 const APP_BASE = new URL("./", self.location.href);
 const APP_SHELL = [
   "",
