@@ -1,19 +1,20 @@
-const CACHE_NAME = "smart-learn-v5";
+const CACHE_NAME = "smart-learn-v9";
+const APP_BASE = new URL("./", self.location.href);
 const APP_SHELL = [
-  "/online-learning-platform/",
-  "/online-learning-platform/index.html",
-  "/online-learning-platform/courses.html",
-  "/online-learning-platform/about.html",
-  "/online-learning-platform/contact.html",
-  "/online-learning-platform/quiz.html",
-  "/online-learning-platform/css/style.css",
-  "/online-learning-platform/js/courses.js",
-  "/online-learning-platform/js/progress.js",
-  "/online-learning-platform/js/main.js",
-  "/online-learning-platform/manifest.webmanifest",
-  "/online-learning-platform/assets/icon-192.png",
-  "/online-learning-platform/assets/icon-512.png"
-];
+  "",
+  "index.html",
+  "courses.html",
+  "about.html",
+  "contact.html",
+  "quiz.html",
+  "css/style.css",
+  "js/courses.js",
+  "js/progress.js",
+  "js/main.js",
+  "manifest.webmanifest",
+  "assets/icon-192.png",
+  "assets/icon-512.png"
+].map(path => new URL(path, APP_BASE).href);
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
@@ -40,6 +41,6 @@ self.addEventListener("fetch", event => {
         }
         return response;
       })
-      .catch(() => caches.match(event.request).then(cached => cached || caches.match("/online-learning-platform/index.html")))
+      .catch(() => caches.match(event.request, { ignoreSearch: true }).then(cached => cached || caches.match(new URL("index.html", APP_BASE).href)))
   );
 });

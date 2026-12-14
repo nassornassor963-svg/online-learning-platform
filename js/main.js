@@ -1,7 +1,10 @@
 (function () {
   if ("serviceWorker" in navigator) {
+    const serviceWorkerUrl = document.currentScript
+      ? new URL("../sw.js", document.currentScript.src)
+      : new URL("./sw.js", document.baseURI);
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/online-learning-platform/sw.js").catch(error => {
+      navigator.serviceWorker.register(serviceWorkerUrl.href, { scope: new URL("./", serviceWorkerUrl).href }).catch(error => {
         console.warn("Smart Learn could not enable offline access.", error);
       });
     });
@@ -9,6 +12,7 @@
 
   let installPrompt = null;
   let installButton = null;
+  let floatingInstallButton = null;
 
   function showInstallInstructions() {
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -21,11 +25,13 @@
   function createHeaderInstallButton() {
     installButton = document.getElementById("nav-install-app");
     if (!installButton) return;
+    const labels = translations[selectedLanguage];
+    installButton.setAttribute("title", labels.downloadApp);
+    installButton.setAttribute("aria-label", labels.downloadApp);
 
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches
       || window.matchMedia("(display-mode: minimal-ui)").matches
-      || window.navigator.standalone === true
-      || localStorage.getItem("smart-learn-installed") === "true";
+      || window.navigator.standalone === true;
 
     if (isStandalone) {
       installButton.remove();
@@ -39,11 +45,37 @@
         if (choice.outcome === "accepted") {
           localStorage.setItem("smart-learn-installed", "true");
           installButton.remove();
+          floatingInstallButton?.remove();
         }
         installPrompt = null;
         return;
       }
       showInstallInstructions();
+    });
+
+    floatingInstallButton = document.querySelector(".pwa-install-button");
+    if (!floatingInstallButton) {
+      floatingInstallButton = document.createElement("button");
+      floatingInstallButton.type = "button";
+      floatingInstallButton.className = "pwa-install-button";
+      floatingInstallButton.textContent = labels.downloadApp;
+      floatingInstallButton.setAttribute("aria-label", labels.downloadApp);
+      document.body.appendChild(floatingInstallButton);
+    }
+
+    floatingInstallButton.addEventListener("click", async () => {
+      if (installPrompt) {
+        installPrompt.prompt();
+        const choice = await installPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          localStorage.setItem("smart-learn-installed", "true");
+          installButton?.remove();
+          floatingInstallButton?.remove();
+        }
+        installPrompt = null;
+      } else {
+        showInstallInstructions();
+      }
     });
   }
 
@@ -55,6 +87,7 @@
     installPrompt = null;
     localStorage.setItem("smart-learn-installed", "true");
     installButton?.remove();
+    floatingInstallButton?.remove();
   });
 
   const root = document.body;
@@ -62,14 +95,113 @@
   const pagePrefix = isCoursePage ? "../" : "";
   const courses = window.SMART_LEARN_COURSES || [];
 
+  const translations = {
+    en: {
+      home: "Home", courses: "Courses", about: "About", contact: "Contact",
+      startLearning: "Start learning", downloadApp: "Download or install Smart Learn app",
+      darkMode: "Switch to dark mode", lightMode: "Switch to light mode",
+      languageLabel: "Language"
+    },
+    sw: {
+      home: "Nyumbani", courses: "Kozi", about: "Kutuhusu", contact: "Wasiliana",
+      startLearning: "Anza kujifunza", downloadApp: "Pakua au sakinisha Smart Learn",
+      darkMode: "Badilisha hadi hali ya giza", lightMode: "Badilisha hadi hali ya nuru",
+      languageLabel: "Lugha"
+    },
+    fr: {
+      home: "Accueil", courses: "Cours", about: "À propos", contact: "Contact",
+      startLearning: "Commencer à apprendre", downloadApp: "Télécharger ou installer Smart Learn",
+      darkMode: "Passer en mode sombre", lightMode: "Passer en mode clair",
+      languageLabel: "Langue"
+    }
+  };
+
+  const pageTranslations = {
+    sw: {
+      "A better way to learn": "Njia bora ya kujifunza",
+      "Small steps.": "Hatua ndogo.",
+      "Big possibilities.": "Uwezekano mkubwa.",
+      "Build skills for what comes next. Explore practical lessons, clear notes, and exercises made to help you learn with confidence.": "Jenga ujuzi wa kile kinachokuja baadaye. Gundua masomo ya vitendo, maelezo mafupi, na mazoezi yaliyoundwa kukusaidia kujifunza kwa ujasiri.",
+      "Explore courses": "Gundua kozi",
+      "How it works": "Jinsi inavyofanya kazi",
+      "Find your starting point": "Pata sehemu yako ya kuanzia",
+      "What would you like to learn?": "Ungependa kujifunza nini?",
+      "Search": "Tafuta",
+      "Your learning library": "Maktaba yako ya kujifunza",
+      "Explore a new direction": "Gundua mwelekeo mpya",
+      "All courses": "Kozi zote",
+      "Built around you": "Imeundwa kukuzingatia",
+      "Make learning part of your everyday.": "Fanya kujifunza kuwa sehemu ya maisha yako.",
+      "Start learning": "Anza kujifunza",
+      "Choose a course": "Chagua kozi",
+      "Learn one topic at a time": "Jifunze somo moja kwa wakati",
+      "Put it into practice": "Iweke katika vitendo",
+      "Explore": "Gundua",
+      "About us": "Kutuhusu",
+      "Popular subjects": "Masomo maarufu",
+      "Ready to learn something new?": "Uko tayari kujifunza jambo jipya?",
+      "Find your course": "Tafuta kozi yako",
+      "Made for learners, wherever you are.": "Imetengenezwa kwa wanaojifunza, popote ulipo.",
+      "Try “Java”, “HTML” or “budgeting”": "Jaribu “Java”, “HTML” au “utawala wa bajeti”"
+    },
+    fr: {
+      "A better way to learn": "Une meilleure façon d'apprendre",
+      "Small steps.": "Petits pas.",
+      "Big possibilities.": "De grandes possibilités.",
+      "Build skills for what comes next. Explore practical lessons, clear notes, and exercises made to help you learn with confidence.": "Développez les compétences nécessaires pour la suite. Explorez des leçons pratiques, des notes claires et des exercices conçus pour apprendre avec confiance.",
+      "Explore courses": "Découvrir les cours",
+      "How it works": "Comment ça marche",
+      "Find your starting point": "Trouvez votre point de départ",
+      "What would you like to learn?": "Que souhaitez-vous apprendre ?",
+      "Search": "Rechercher",
+      "Your learning library": "Votre bibliothèque d'apprentissage",
+      "Explore a new direction": "Explorez une nouvelle voie",
+      "All courses": "Tous les cours",
+      "Built around you": "Pensé pour vous",
+      "Make learning part of your everyday.": "Intégrez l'apprentissage à votre quotidien.",
+      "Start learning": "Commencer à apprendre",
+      "Choose a course": "Choisissez un cours",
+      "Learn one topic at a time": "Apprendre un sujet à la fois",
+      "Put it into practice": "Passez à la pratique",
+      "Explore": "Explorer",
+      "About us": "À propos",
+      "Popular subjects": "Sujets populaires",
+      "Ready to learn something new?": "Prêt à apprendre quelque chose de nouveau ?",
+      "Find your course": "Trouver votre cours",
+      "Made for learners, wherever you are.": "Pour les apprenants, où qu'ils soient.",
+      "Try “Java”, “HTML” or “budgeting”": "Essayez « Java », « HTML » ou « gestion budgétaire »"
+    }
+  };
+
+  let selectedLanguage = "en";
+  try { selectedLanguage = localStorage.getItem("smart-learn-language") || "en"; } catch (error) {}
+  if (!translations[selectedLanguage]) selectedLanguage = "en";
+
+  function applyPageTranslations() {
+    const langMap = pageTranslations[selectedLanguage] || {};
+    document.documentElement.lang = selectedLanguage === "sw" ? "sw" : selectedLanguage;
+    const textWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let textNode = textWalker.nextNode();
+    while (textNode) {
+      const source = textNode.textContent.trim();
+      if (langMap[source]) textNode.textContent = textNode.textContent.replace(source, langMap[source]);
+      textNode = textWalker.nextNode();
+    }
+    document.querySelectorAll("[placeholder]").forEach(element => {
+      const placeholder = element.getAttribute("placeholder");
+      if (placeholder && langMap[placeholder]) element.setAttribute("placeholder", langMap[placeholder]);
+    });
+  }
+
   function header() {
     const active = location.pathname.split("/").pop() || "index.html";
-    const links = [["index.html", "Home"], ["courses.html", "Courses"], ["about.html", "About"], ["contact.html", "Contact"]];
+    const labels = translations[selectedLanguage];
+    const links = [["index.html", labels.home], ["courses.html", labels.courses], ["about.html", labels.about], ["contact.html", labels.contact]];
     return `<header class="site-header"><div class="container nav-wrap">
       <a class="brand" href="${pagePrefix}index.html" aria-label="Smart Learn home"><span class="brand-mark">S<span>.</span></span><span class="brand-name">smart<span>learn</span><small>ONLINE LEARNING</small></span></a>
       <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span></button>
       <nav class="main-nav" id="main-nav" aria-label="Main navigation">${links.map(([href, label]) => `<a href="${pagePrefix}${href}"${active === href ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
-      <div class="nav-actions"><button class="nav-install-app" id="nav-install-app" type="button" aria-label="Download or install Smart Learn app" title="Download app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg></button><button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Toggle color theme"><span class="theme-glyph">◐</span></button><a class="button button-small button-primary nav-cta" href="${pagePrefix}courses.html">Start learning <span>→</span></a></div>
+      <div class="nav-actions"><label class="language-picker"><span class="language-globe" aria-hidden="true">◎</span><span class="sr-only">${labels.languageLabel}</span><select id="language-select" aria-label="${labels.languageLabel}"><option value="en"${selectedLanguage === "en" ? " selected" : ""}>English</option><option value="sw"${selectedLanguage === "sw" ? " selected" : ""}>Kiswahili</option><option value="fr"${selectedLanguage === "fr" ? " selected" : ""}>Français</option></select></label><button class="nav-install-app" id="nav-install-app" type="button" aria-label="${labels.downloadApp}" title="Download app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg></button><button class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Toggle color theme"><span class="theme-glyph">◐</span></button><a class="button button-small button-primary nav-cta" href="${pagePrefix}courses.html">${labels.startLearning} <span>→</span></a></div>
     </div></header>`;
   }
   function footer() {
@@ -78,6 +210,14 @@
   document.getElementById("site-header")?.insertAdjacentHTML("afterbegin", header());
   document.getElementById("site-footer")?.insertAdjacentHTML("afterbegin", footer());
   createHeaderInstallButton();
+
+  const languageSelect = document.getElementById("language-select");
+  languageSelect?.addEventListener("change", event => {
+    selectedLanguage = event.target.value;
+    try { localStorage.setItem("smart-learn-language", selectedLanguage); } catch (error) {}
+    location.reload();
+  });
+  applyPageTranslations();
 
   const themeToggle = document.getElementById("theme-toggle");
   let savedTheme = "light";
@@ -189,13 +329,49 @@
       const topicId = `${course.id}:${current}`;
       const completed = progress.isCompleted(topicId);
       const bookmarked = progress.isBookmarked(topicId);
-      const examples = topic.example ? `<section class="example-block"><div class="example-heading"><span>EXAMPLE</span><button type="button" class="copy-code" id="copy-code">Copy code</button></div><pre><code>${escapeHtml(topic.example)}</code></pre></section>` : "";
-      const exercises = topic.exercises ? `<section class="takeaways practice-block"><h3>Try it yourself</h3><ol>${topic.exercises.map(exercise => `<li>${exercise}</li>`).join("")}</ol></section>` : "";
+      const realLifeScenarios = {
+        java: "unapotengeneza programu ya kukokotoa alama za wanafunzi",
+        "web-development": "unapotengeneza tovuti rahisi ya shule au biashara",
+        "professional-ethics": "unapoamua namna ya kutunza taarifa za watumiaji",
+        virtualization: "unapotumia kompyuta moja kutengeneza mazingira kadhaa tofauti",
+        "financial-management": "unapoanza mradi mdogo na kupangilia matumizi na mapato"
+      };
+      const scenario = realLifeScenarios[course.id];
+      const exampleText = topic.example || [
+        `Mfano rahisi: ${topic.title}`,
+        `${topic.summary.replace(/\.$/, "")} — fikiri ukiwa ${scenario}.`,
+        "",
+        "Hatua za kuelewa:",
+        `1. Tambua tatizo: ${topic.summary}`,
+        `2. Tumia dhana ya "${topic.title}" katika hali hiyo.`,
+        "3. Chunguza matokeo na uulize: je, suluhisho hili linasaidia?"
+      ].join("\n");
+      const canPreview = course.id === "web-development" && Boolean(topic.example);
+      const displayExample = exampleText.replace(/\\n/g, "\n");
+      const exampleLines = displayExample.split("\n").map(line => `<span class="example-line">${escapeHtml(line || " ")}</span>`).join("");
+      const examples = `<section class="example-block ${topic.example ? "" : "text-example"}"><div class="example-heading"><span>EXAMPLE</span><span>${topic.example ? '<button type="button" class="copy-code" id="copy-code">Copy code</button>' : 'Real-life example'}</span></div><pre><code>${exampleLines}</code></pre>${canPreview ? '<div class="example-preview"><iframe id="example-preview" title="Live example preview" sandbox="allow-scripts"></iframe></div>' : ""}</section>`;
+      const exerciseItems = topic.exercises || [
+        `Andika mfano mmoja wa "${topic.title}" ukiwa ${scenario}.`,
+        `Eleza kwa sentensi 2-3 kwa nini dhana hii ni muhimu.`,
+        `Orodhesha hatua tatu unazofuata, kisha ulinganishe na maelezo ya somo hili.`,
+        `Jaribu kuifafanua kwa mtu asiyeijua dhana hii tayari.`
+      ];
+      const exercises = `<section class="takeaways practice-block"><h3>Try it yourself</h3><ol>${exerciseItems.map(exercise => `<li>${exercise}</li>`).join("")}</ol></section>`;
       document.getElementById("lesson-content").innerHTML = `<div class="lesson-topline"><span>LESSON ${String(current + 1).padStart(2, "0")} <i> / </i> ${String(course.topics.length).padStart(2, "0")}</span><div class="lesson-actions"><button class="icon-action${bookmarked ? " is-saved" : ""}" id="bookmark-topic" type="button" aria-pressed="${bookmarked}"><span aria-hidden="true">${bookmarked ? "★" : "☆"}</span> ${bookmarked ? "Saved" : "Bookmark"}</button></div></div>
         <h2>${topic.title}</h2><p class="lesson-lead">${topic.summary}</p><div class="lesson-notes">${topic.notes.map(note => `<p>${note}</p>`).join("")}</div>${examples}${exercises}
         <section class="takeaways"><h3>Key takeaways</h3><ul>${topic.takeaways.map(point => `<li>${point}</li>`).join("")}</ul></section>
         <div class="lesson-complete"><label><input id="mark-complete" type="checkbox" ${completed ? "checked" : ""}><span class="custom-check" aria-hidden="true"></span><span><strong>${completed ? "Topic completed" : "Mark this topic complete"}</strong><small>Your progress is saved on this device.</small></span></label></div>
         <div class="lesson-pagination"><button id="previous-topic" class="button button-secondary" type="button" ${current === 0 ? "disabled" : ""}><span>←</span> Previous topic</button><a class="quiz-link" href="${prefix}quiz.html?course=${course.id}">Test your knowledge <span>↗</span></a><button id="next-topic" class="button button-primary" type="button" ${current === course.topics.length - 1 ? "disabled" : ""}>Next topic <span>→</span></button></div>`;
+      const preview = document.getElementById("example-preview");
+      if (preview) {
+        let previewDocument = topic.example.replace(/\\n/g, "\n");
+        if (topic.title === "CSS") {
+          previewDocument = `<style>${topic.example}</style><article class="card"><h2>Example card</h2><p>This content is styled with the CSS above.</p></article>`;
+        } else if (topic.title === "JavaScript") {
+          previewDocument = `<button id="greet">Greet me</button><p id="message"></p><script>${topic.example.replace("</script>", "<\\/script>")}<\/script>`;
+        }
+        preview.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{font:16px/1.6 system-ui,sans-serif;padding:20px;color:#24304a}.card{max-width:420px;padding:1.5rem;border:1px solid #dce4ef;border-radius:1rem;box-shadow:0 10px 24px #182a5520}</style></head><body>${previewDocument}</body></html>`;
+      }
       document.getElementById("mark-complete").addEventListener("change", event => {
         progress.setCompleted(topicId, event.target.checked);
         renderList();
@@ -209,7 +385,7 @@
       document.getElementById("next-topic").addEventListener("click", () => changeTopic(current + 1));
       document.getElementById("copy-code")?.addEventListener("click", async event => {
         try {
-          await navigator.clipboard.writeText(topic.example);
+          await navigator.clipboard.writeText(topic.example.replace(/\\n/g, "\n"));
           event.currentTarget.textContent = "Copied!";
         } catch (error) {
           event.currentTarget.textContent = "Select code to copy";
