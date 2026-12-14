@@ -283,3 +283,24 @@ body[data-theme="dark"] .page-hero { background: linear-gradient(90deg,rgba(21,2
   }
 }
 
+@media (max-width: 480px) {
+  .language-picker {
+    height: 35px;
+  }
+  .language-picker select {
+    min-width: 78px;
+    max-width: 78px;
+    padding-right: 8px;
+    font-size: .68rem;
+  }
+  .language-globe {
+    display: none;
+  }
+  .nav-wrap {
+    gap: 6px;
+  }
+  .nav-actions {
+    gap: 5px;
+  }
+}
+
