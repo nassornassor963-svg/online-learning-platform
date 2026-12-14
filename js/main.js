@@ -1,7 +1,10 @@
 (function () {
   if ("serviceWorker" in navigator) {
+    const serviceWorkerUrl = document.currentScript
+      ? new URL("../sw.js", document.currentScript.src)
+      : new URL("./sw.js", document.baseURI);
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/online-learning-platform/sw.js").catch(error => {
+      navigator.serviceWorker.register(serviceWorkerUrl.href, { scope: new URL("./", serviceWorkerUrl).href }).catch(error => {
         console.warn("Smart Learn could not enable offline access.", error);
       });
     });
@@ -9,6 +12,7 @@
 
   let installPrompt = null;
   let installButton = null;
+  let floatingInstallButton = null;
 
   function showInstallInstructions() {
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -21,11 +25,13 @@
   function createHeaderInstallButton() {
     installButton = document.getElementById("nav-install-app");
     if (!installButton) return;
+    const labels = translations[selectedLanguage];
+    installButton.setAttribute("title", labels.downloadApp);
+    installButton.setAttribute("aria-label", labels.downloadApp);
 
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches
       || window.matchMedia("(display-mode: minimal-ui)").matches
-      || window.navigator.standalone === true
-      || localStorage.getItem("smart-learn-installed") === "true";
+      || window.navigator.standalone === true;
 
     if (isStandalone) {
       installButton.remove();
@@ -39,11 +45,37 @@
         if (choice.outcome === "accepted") {
           localStorage.setItem("smart-learn-installed", "true");
           installButton.remove();
+          floatingInstallButton?.remove();
         }
         installPrompt = null;
         return;
       }
       showInstallInstructions();
+    });
+
+    floatingInstallButton = document.querySelector(".pwa-install-button");
+    if (!floatingInstallButton) {
+      floatingInstallButton = document.createElement("button");
+      floatingInstallButton.type = "button";
+      floatingInstallButton.className = "pwa-install-button";
+      floatingInstallButton.textContent = labels.downloadApp;
+      floatingInstallButton.setAttribute("aria-label", labels.downloadApp);
+      document.body.appendChild(floatingInstallButton);
+    }
+
+    floatingInstallButton.addEventListener("click", async () => {
+      if (installPrompt) {
+        installPrompt.prompt();
+        const choice = await installPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          localStorage.setItem("smart-learn-installed", "true");
+          installButton?.remove();
+          floatingInstallButton?.remove();
+        }
+        installPrompt = null;
+      } else {
+        showInstallInstructions();
+      }
     });
   }
 
@@ -55,6 +87,7 @@
     installPrompt = null;
     localStorage.setItem("smart-learn-installed", "true");
     installButton?.remove();
+    floatingInstallButton?.remove();
   });
 
   const root = document.body;

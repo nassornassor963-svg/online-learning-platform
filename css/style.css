@@ -265,3 +265,10 @@ body[data-theme="dark"] .page-hero { background: linear-gradient(90deg,rgba(21,2
   cursor: pointer;
 }
 
+@media (max-width: 640px) {
+  .pwa-install-button {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
